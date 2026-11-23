@@ -150,7 +150,7 @@ class PdfViewComp extends React.Component {
     const pageRef = this.pageRefs?.[this.props.pageNum - 1]
     if (pageRef) {
       this.scrollTimeout = setTimeout(() => {
-        pageRef.scrollIntoView({ behavior: "smooth" })
+        pageRef.scrollIntoView()
       }, 200)
     }
   }
