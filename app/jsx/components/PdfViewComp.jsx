@@ -13,6 +13,13 @@ import Spinner from '../components/Spinner.jsx';
 // use worker shipped with react-pdf: https://www.npmjs.com/package/react-pdf#configure-pdfjs-worker
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
 
+// only fetch the byte ranges needed for rendered pages instead of downloading the whole file
+// defined once so <Document> doesn't reload on re-render
+const PDF_OPTIONS = { disableAutoFetch: true, disableStream: true }
+
+// how far outside the viewport (above/below) pages are kept rendered
+const RENDER_MARGIN = "200% 0px"
+
 // const H_SERVER = 'https://hypothes.is'
 
 // class HypothesisClient extends React.Component {
@@ -104,12 +111,29 @@ class PdfViewComp extends React.Component {
 
   state = {
     numPages: null,
+    pageRatio: null,          // height/width of the first page, used to size placeholders
+    visiblePages: new Set(),  // indexes of pages near the viewport, the only ones rendered
   }
 
-  onLoadSuccess = ({ numPages }) => {
-    // ensure that scrolling happens AFTER document has loaded
-    this.setState({ numPages }, () => {
-      this.scrollToPageNum()
+  componentDidMount() {
+    // lazy load pages, otherwise large PDFs create a canvas per page and exhaust memory
+    this.observer = new IntersectionObserver(entries => {
+      const visiblePages = new Set(this.state.visiblePages)
+      entries.forEach(({ target, isIntersecting }) => {
+        const index = Number(target.dataset.index)
+        isIntersecting ? visiblePages.add(index) : visiblePages.delete(index)
+      })
+      this.setState({ visiblePages })
+    }, { rootMargin: RENDER_MARGIN })
+  }
+
+  onLoadSuccess = pdf => {
+    pdf.getPage(1).then(page => {
+      const { width, height } = page.getViewport({ scale: 1 })
+      // ensure that scrolling happens AFTER document has loaded
+      this.setState({ numPages: pdf.numPages, pageRatio: height / width }, () => {
+        this.scrollToPageNum()
+      })
     })
   }
 
@@ -133,6 +157,12 @@ class PdfViewComp extends React.Component {
   
   componentWillUnmount() {
     if (this.scrollTimeout) clearTimeout(this.scrollTimeout)
+    this.observer?.disconnect()
+  }
+
+  setPageRef = (index, el) => {
+    this.pageRefs[index] = el
+    if (el) this.observer?.observe(el)
   }
   
 
@@ -155,15 +185,15 @@ class PdfViewComp extends React.Component {
   shouldComponentUpdate(nextProps, nextState) {
     return (
       this.props.url !== nextProps.url ||
-      // we want the component to re-render if there's state changes (numPages)
-      this.state.numPages !== nextState.numPages ||
+      // we want the component to re-render if there's state changes (numPages, visiblePages)
+      this.state !== nextState ||
       this.props.containerWidth !== nextProps.containerWidth ||
       this.props.pageNum !== nextProps.pageNum
     )
   }
 
   render() {
-    const { numPages } = this.state
+    const { numPages, pageRatio, visiblePages } = this.state
     const { url, content_key, preview_key, viewerRef, containerWidth } = this.props
     const separator = url.indexOf("?") >= 0 ? "&" : "?"
 
@@ -194,18 +224,28 @@ class PdfViewComp extends React.Component {
 
         <div className="c-pdfview__viewer" ref={viewerRef}>
           <Document 
-            file={fileUrl} 
-            onLoadSuccess={this.onLoadSuccess} 
+            file={fileUrl}
+            options={PDF_OPTIONS}
+            onLoadSuccess={this.onLoadSuccess}
             loading={<Spinner />}
             error={<b>Failed to load PDF file. If you recently published or updated this item, please wait up to 30 minutes for the PDF to appear here.</b>}
           >
             {Array.from(new Array(numPages), (_el, index) => (
-              <Page
+              <div
                 key={`page_${index + 1}`}
-                pageNumber={index + 1}
-                width={containerWidth} // resize observed width 
-                inputRef={el => this.pageRefs[index] = el}
-              />
+                className="c-pdfview__page"
+                data-index={index}
+                ref={el => this.setPageRef(index, el)}
+                // reserve space (including while a page is still loading) so scroll positions stay stable
+                style={{ minHeight: containerWidth * pageRatio }}
+              >
+                {visiblePages.has(index) && (
+                  <Page
+                    pageNumber={index + 1}
+                    width={containerWidth} // resize observed width
+                  />
+                )}
+              </div>
             ))}
           </Document>
         </div>
