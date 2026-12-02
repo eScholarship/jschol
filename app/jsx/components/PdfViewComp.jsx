@@ -23,8 +23,9 @@ const RENDER_MARGIN = "200% 0px"
 // a line across the middle of the viewport, the page crossing it is the one being read
 const READING_LINE = "-50% 0px -50% 0px"
 
-// report a reader as engaged once they reach this far into a PDF longer than MIN_TRACKED_PAGES
+// report a reader as engaged once they reach ENGAGED_PERCENT or ENGAGED_PAGE (whichever comes first)
 const ENGAGED_PERCENT = 20
+const ENGAGED_PAGE = 10
 const MIN_TRACKED_PAGES = 5
 
 class PdfViewComp extends React.Component {
@@ -33,8 +34,8 @@ class PdfViewComp extends React.Component {
 
   state = {
     numPages: null,
-    pageRatio: null,          // height/width of the first page, used to size placeholders
-    visiblePages: new Set(),  // indexes of pages near the viewport, the only ones rendered
+    pageRatio: null, // height/width of the first page, used to size placeholders
+    visiblePages: new Set(), // indexes of pages near the viewport, the only ones rendered
   }
 
   componentDidMount() {
@@ -59,10 +60,9 @@ class PdfViewComp extends React.Component {
   trackEngagement = pageNumber => {
     const { numPages } = this.state
     if (this.engagedTracked || numPages <= MIN_TRACKED_PAGES) return
-    if (pageNumber / numPages * 100 < ENGAGED_PERCENT) return
+    if (pageNumber / numPages * 100 < ENGAGED_PERCENT && pageNumber < ENGAGED_PAGE) return
     this.engagedTracked = true
-    trackEvent("PDF Viewer", `Scrolled ${ENGAGED_PERCENT}%`, undefined, numPages)
-    console.log(`scrolled ${ENGAGED_PERCENT}% (page ${pageNumber} of ${numPages})`)
+    trackEvent("PDF Viewer", `Scrolled ${ENGAGED_PERCENT}% or past page ${ENGAGED_PAGE}`, undefined, numPages)
   }
 
   onLoadSuccess = pdf => {
