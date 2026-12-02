@@ -31,4 +31,9 @@ function MatomoTracker({ location }) {
   return null
 }
 
+export function trackEvent(category, action, name, value) {
+  if (typeof window === "undefined" || !window._paq) return
+  window._paq.push(["trackEvent", category, action, name, value])
+}
+
 export default withRouter(MatomoTracker)

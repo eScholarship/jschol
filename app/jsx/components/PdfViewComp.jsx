@@ -6,6 +6,7 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
 import 'react-pdf/dist/esm/Page/TextLayer.css';
 import Spinner from '../components/Spinner.jsx';
+import { trackEvent } from '../MatomoTracker.jsx'
 
 
 // TODO:
@@ -18,8 +19,17 @@ const PDF_OPTIONS = { disableAutoFetch: true, disableStream: true }
 
 // how far outside the viewport (above/below) pages are kept rendered
 const RENDER_MARGIN = "200% 0px"
+
+// a line across the middle of the viewport, the page crossing it is the one being read
+const READING_LINE = "-50% 0px -50% 0px"
+
+// report a reader as engaged once they reach this far into a PDF longer than MIN_TRACKED_PAGES
+const ENGAGED_PERCENT = 20
+const MIN_TRACKED_PAGES = 5
+
 class PdfViewComp extends React.Component {
   pageRefs = []
+  engagedTracked = false  // event already sent for this PDF
 
   state = {
     numPages: null,
@@ -37,9 +47,26 @@ class PdfViewComp extends React.Component {
       })
       this.setState({ visiblePages })
     }, { rootMargin: RENDER_MARGIN })
+
+    // separate from the render observer since that can fire before a page is on screen
+    this.depthObserver = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) this.trackEngagement(Number(target.dataset.index) + 1)
+      })
+    }, { rootMargin: READING_LINE })
+  }
+
+  trackEngagement = pageNumber => {
+    const { numPages } = this.state
+    if (this.engagedTracked || numPages <= MIN_TRACKED_PAGES) return
+    if (pageNumber / numPages * 100 < ENGAGED_PERCENT) return
+    this.engagedTracked = true
+    trackEvent("PDF Viewer", `Scrolled ${ENGAGED_PERCENT}%`, undefined, numPages)
+    console.log(`scrolled ${ENGAGED_PERCENT}% (page ${pageNumber} of ${numPages})`)
   }
 
   onLoadSuccess = pdf => {
+    this.engagedTracked = false
     pdf.getPage(1).then(page => {
       const { width, height } = page.getViewport({ scale: 1 })
       // ensure that scrolling happens AFTER document has loaded
@@ -70,11 +97,15 @@ class PdfViewComp extends React.Component {
   componentWillUnmount() {
     if (this.scrollTimeout) clearTimeout(this.scrollTimeout)
     this.observer?.disconnect()
+    this.depthObserver?.disconnect()
   }
 
   setPageRef = (index, el) => {
     this.pageRefs[index] = el
-    if (el) this.observer?.observe(el)
+    if (el) {
+      this.observer?.observe(el)
+      this.depthObserver?.observe(el)
+    }
   }
   
 
