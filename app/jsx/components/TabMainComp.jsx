@@ -49,7 +49,8 @@ class MainContent extends React.Component {
           }
         } else {    // JumpComp ("Jump To" menu) only present in this case
           return (p.content_type == "application/pdf" ?
-                    <PdfViewWrapper 
+                    <PdfViewWrapper
+                      id={p.id}
                       url={p.pdf_url}
                       content_key={p.content_key}
                       download_restricted={p.download_restricted}

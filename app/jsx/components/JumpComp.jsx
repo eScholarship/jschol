@@ -4,6 +4,7 @@
 import React from 'react'
 import Breakpoints from '../../js/breakpoints.json'
 import { Link } from 'react-router-dom'
+import { trackEvent } from '../MatomoTracker.jsx'
 
 class JumpComp extends React.Component {
   state = {show: true /* default to true for server-side */}
@@ -23,6 +24,11 @@ class JumpComp extends React.Component {
   handleClick(e, tabName) {  
     e.preventDefault()
     this.props.changeTab(tabName)
+  }
+
+  handleTocClick(e, item) {
+    trackEvent("PDF Viewer", "ToC Jump", item.title, parseInt(item.anchor.split('=')[1], 10))
+    this.handleClick(e, item.anchor)
   }
 
   render() {
@@ -47,7 +53,7 @@ class JumpComp extends React.Component {
               { toc &&
                 toc.map(item =>
                   <li key={item.title}>
-                   <Link to="#" onClick={(e)=>this.handleClick(e, item.anchor)}>{item.title}</Link>
+                   <Link to="#" onClick={(e)=>this.handleTocClick(e, item)}>{item.title}</Link>
                   </li>
                 )
               }
