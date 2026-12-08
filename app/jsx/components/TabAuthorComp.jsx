@@ -368,7 +368,7 @@ class TabAuthorComp extends React.Component {
              <dd key="1">{p.attrs['isbn']}</dd>]
           }
           {p.attrs['thesis_dept'] && 
-            [<dt key="0"><strong>Thesis Department:</strong></dt>,
+            [<dt key="0"><strong>Degree Program:</strong></dt>,
              <dd key="1">{p.attrs['thesis_dept']}</dd>]
           }
           {issn && 
