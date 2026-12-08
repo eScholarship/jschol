@@ -62,7 +62,6 @@ class PdfViewComp extends React.Component {
     if (this.engagedTracked || numPages <= MIN_TRACKED_PAGES) return
     if (pageNumber / numPages * 100 < ENGAGED_PERCENT && pageNumber < ENGAGED_PAGE) return
     this.engagedTracked = true
-    // item id as the name so per-item counts land in Matomo's aggregated reports
     trackEvent("PDF Viewer", `Scrolled ${ENGAGED_PERCENT}% or past page ${ENGAGED_PAGE}`, this.props.id, numPages)
   }
 
