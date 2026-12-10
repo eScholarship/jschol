@@ -119,7 +119,7 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
       'process.env.NODE_ENV': JSON.stringify(mode)
     },
     ssr: {
-      noExternal: ['better-react-mathjax', 'react-pdf'],
+      noExternal: ['better-react-mathjax', 'react-pdf', 'pdfjs-dist'],
       optimizeDeps: {
         include: ['lodash'],
       },
