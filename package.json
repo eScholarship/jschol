@@ -48,18 +48,14 @@
   "dependencies-note2": "The query-string module must be 5.x only; 6.x does not support IE11",
   "dependencies": {
     "@moebius/http-graceful-shutdown": "^1.1.0",
-    "array-includes": "^3.1.5",
     "better-react-mathjax": "^2.0.1",
     "body-parser": "^1.20.0",
-    "core-js": "^2.5.7",
     "decache": "^4.6.1",
-    "details-polyfill": "^1.2.0",
     "downloadjs": "^1.4.7",
     "express": "^4.18.1",
     "flickity": "^2.3.0",
     "flickity-imagesloaded": "^2.0.0",
     "get-form-data": "^2.0.0",
-    "intersection-observer": "^0.4.3",
     "jquery": "^3.6.0",
     "jquery.dotdotdot": "github:amywieliczka/jQuery.dotdotdot#4f7d03a442ceca0b75a2fb641a065e47297d5666",
     "lodash": "^4.17.21",
@@ -79,7 +75,6 @@
     "react-sidebar": "^2.3.0",
     "react-sortable-tree": "^2.8.0",
     "react-twitter-widgets": "^1.10.0",
-    "smoothscroll-polyfill": "^0.4.4",
     "trumbowyg": "^2.25.1"
   }
 }
