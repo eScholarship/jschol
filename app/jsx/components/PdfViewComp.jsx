@@ -11,7 +11,7 @@ import { trackEvent } from '../MatomoTracker.jsx'
 
 // TODO:
 // use worker shipped with react-pdf: https://www.npmjs.com/package/react-pdf#configure-pdfjs-worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 // only fetch the byte ranges needed for rendered pages instead of downloading the whole file
 // defined once so <Document> doesn't reload on re-render

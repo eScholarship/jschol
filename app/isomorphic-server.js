@@ -17,6 +17,13 @@ import { fileURLToPath } from 'url'
 import bodyParser from 'body-parser'
 import { GracefulShutdownManager } from '@moebius/http-graceful-shutdown'
 
+// pdfjs-dist 4 (via react-pdf) calls Promise.withResolvers at load time, it's only built into Node 22+
+Promise.withResolvers ??= function () {
+  let resolve, reject
+  const promise = new this((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const isProd = process.env.NODE_ENV === 'production'
 const app = express()
