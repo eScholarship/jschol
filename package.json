@@ -30,7 +30,6 @@
     "concurrently": "^8.2.2",
     "eslint": "7.32.0",
     "eslint-plugin-react": "^7.29.4",
-    "history": "^2.1.2",
     "klaro": "^0.7.21",
     "postcss": "^8.4.35",
     "postcss-assets": "^5.0.0",

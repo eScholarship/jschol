@@ -4,7 +4,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import getFormData from 'get-form-data'
 import $ from 'jquery'
-import { withRouter } from 'react-router'
+import { withRouter } from 'react-router-dom'
 import { FILTER_TYPES } from '../../consts/filters'
 
 class FormComp extends React.Component {
