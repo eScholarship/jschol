@@ -33,7 +33,6 @@
     "klaro": "^0.7.21",
     "postcss": "^8.4.35",
     "postcss-assets": "^5.0.0",
-    "progress": "^1.1.8",
     "sass": "^1.70.0",
     "use-resize-observer": "^9.1.0",
     "vite": "^6.4.1"
