@@ -1,6 +1,5 @@
 # eslint should ignore code that is not under CDL control
 node_modules/**
-backstop_data/**
 gems/**
 app/isomorphic.js
 app/js/vendors*

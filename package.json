@@ -26,7 +26,6 @@
     "@rollup/plugin-inject": "^5.0.5",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.17",
-    "backstopjs": "^6.3.3",
     "concurrently": "^8.2.2",
     "eslint": "7.32.0",
     "eslint-plugin-react": "^7.29.4",

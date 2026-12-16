@@ -13,4 +13,3 @@ alternatives --install /usr/bin/npm npm /usr/bin/npm-20 90
 cd "${app}";
 #echo "Running npm install.";
 su webapp -c "npm install"
-ln -s node_modules/.bin/backstop

@@ -8,7 +8,6 @@ app/js/assets/
 app/siteMap*.xml
 awsLogs/
 aws/
-backstop_data/
 bin/
 .bundle/
 cache/

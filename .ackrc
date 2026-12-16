@@ -5,5 +5,4 @@
 --ignore-dir=splash/WEB-INF
 --ignore-dir=gems
 --ignore-dir=bin
---ignore-dir=backstop-data/engine_scripts
 --ignore-file=ext:lock
