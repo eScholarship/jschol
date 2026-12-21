@@ -61,7 +61,6 @@
     "react-select": "^5.5.5",
     "react-sidebar": "^2.3.0",
     "react-sortable-tree": "^2.8.0",
-    "react-twitter-widgets": "^1.10.0",
     "trumbowyg": "^2.25.1"
   }
 }

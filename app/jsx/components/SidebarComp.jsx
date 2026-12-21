@@ -4,7 +4,6 @@ import React from 'react'
 
 import RecentArticlesComp from "../components/RecentArticlesComp.jsx"
 import ArbitraryHTMLComp from "../components/ArbitraryHTMLComp.jsx"
-import SocialFeedComp from "../components/SocialFeedComp.jsx"
 
 export default class SidebarComp extends React.Component {
   render = () =>
