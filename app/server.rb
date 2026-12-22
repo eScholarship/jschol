@@ -583,7 +583,7 @@ def parseManifest
   return nil unless File.exist?(manifestPath)
 
   manifest = JSON.parse(File.read(manifestPath))
-  mainEntry = manifest['app/main.jsx'] || manifest['main.jsx'] || manifest.values.find { |v| v['isEntry'] }
+  mainEntry = manifest['main.jsx'] || manifest.values.find { |v| v['isEntry'] }
   return nil unless mainEntry
 
   result = {
